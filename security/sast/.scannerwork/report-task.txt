@@ -1,0 +1,6 @@
+projectKey=devsecops-pipeline
+serverUrl=http://localhost:9000
+serverVersion=26.3.0.120487
+dashboardUrl=http://localhost:9000/dashboard?id=devsecops-pipeline
+ceTaskId=a190c217-51d3-4604-b57f-e341bf1805d9
+ceTaskUrl=http://localhost:9000/api/ce/task?id=a190c217-51d3-4604-b57f-e341bf1805d9

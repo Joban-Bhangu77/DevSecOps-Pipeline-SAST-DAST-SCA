@@ -1,0 +1,13 @@
+# OWASP ZAP baseline scan config
+
+env:
+  contexts:
+    - name: DevSecOps App
+      urls:
+        - http://localhost:5000
+
+jobs:
+  - type: passiveScan
+  - type: spider
+    parameters:
+      maxDuration: 1

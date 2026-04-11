@@ -1,0 +1,23 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('SAST - SonarQube Scan') {
+            steps {
+                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
+                    sh """
+                    docker run --rm \
+                      -e SONAR_HOST_URL=http://host.docker.internal:9000 \
+                      -e SONAR_LOGIN=sqa_a71406ee2d4633127240e9a8d04a7ef855071e32 \
+                      -v ${WORKSPACE}:/usr/src \
+                      sonarsource/sonar-scanner-cli \
+                      -Dsonar.projectKey=devsecops-pipeline \
+                      -Dsonar.sources=.
+                    """
+                }
+            }
+        }
+
+    }
+}
