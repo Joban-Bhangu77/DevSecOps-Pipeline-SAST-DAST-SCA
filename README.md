@@ -1,4 +1,4 @@
-# 🚀 DevSecOps Pipeline (SAST - SonarQube + Jenkins)
+#  DevSecOps Pipeline (SAST - SonarQube + Jenkins)
 
 
 ![DevSecOps](https://img.shields.io/badge/DevSecOps-Pipeline-blue)
