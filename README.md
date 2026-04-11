@@ -1,9 +1,14 @@
 # 🚀 DevSecOps Pipeline (SAST - SonarQube + Jenkins)
 
+
 ![DevSecOps](https://img.shields.io/badge/DevSecOps-Pipeline-blue)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
 ![Jenkins](https://img.shields.io/badge/Jenkins-Automation-red)
 ![Security](https://img.shields.io/badge/SAST-SonarQube-green)
+
+## 🏗️ DevSecOps SAST Pipeline Architecture
+
+![DevSecOps Architecture](assets/devsecops-architecture.png)
 
 ---
 
