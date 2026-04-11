@@ -233,12 +233,6 @@ pipeline {
 
 ---
 
-## 👨‍💻 Author
-
-Jobanjit Singh 🚀  
-
----
-
 ## 🚀 Final Thought
 
 Security starts with code. Shift left, automate, and build secure pipelines.

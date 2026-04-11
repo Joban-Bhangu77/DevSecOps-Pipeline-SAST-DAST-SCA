@@ -1,134 +1,124 @@
-<<<<<<< HEAD
-# Tasks
-
-- Setup Minikube
-- Build Docker Image
-- Deploy Kubernetes
-- Run SAST, SCA, DAST
-- Integrate Jenkins
-=======
-# 📋 TASK.md — Cloud-Native DevOps Platform Execution Guide
+# 🚀 DevSecOps SAST Pipeline – Task Documentation
 
 ---
 
-## 🎯 Objective
+## 📖 Practical Article
 
-This file provides a step-by-step checklist to implement the complete Cloud-Native DevOps pipeline.
-
-👉 Full practical guide:
-https://medium.com/@jobanjitsinghamritsar/from-code-to-kubernetes-building-a-complete-ci-cd-pipeline-with-jenkins-docker-kubernetes-80c59327b683
+👉 Read full implementation here:  
+https://medium.com/p/459f95331efc?postPublishedType=initial
 
 ---
 
-## ✅ TASK CHECKLIST
+## 🧠 Project Overview
 
-### 🧭 Setup Environment
-- [ ] Install Git  
-- [ ] Install Docker  
-- [ ] Install kubectl  
-- [ ] Install kind  
-- [ ] Install eksctl  
-- [ ] Install AWS CLI  
+This project demonstrates the implementation of a **DevSecOps pipeline focused on Static Application Security Testing (SAST)** using:
 
----
+- SonarQube for static code analysis  
+- Jenkins for CI/CD automation  
+- Docker for containerized execution  
 
-### 📦 Clone Repository
-- [ ] Clone the project
-```bash
-git clone https://github.com/YOUR_USERNAME/cloud-native-devops-platform.git
-cd cloud-native-devops-platform
-```
+The goal was to **integrate security early in the development lifecycle** and automate vulnerability detection.
 
 ---
 
-### 🐳 Build & Push Docker Image
-- [ ] Build Docker image
-```bash
-docker build -t <dockerhub-username>/flask-app .
-```
+## ⚙️ What Was Implemented
 
-- [ ] Login to DockerHub
-```bash
-docker login
-```
-
-- [ ] Push Docker image
-```bash
-docker push <dockerhub-username>/flask-app
-```
+- Built a vulnerable Flask application  
+- Containerized the application using Docker  
+- Integrated SonarQube for SAST scanning  
+- Configured Jenkins pipeline for automated scanning  
+- Managed authentication securely using Jenkins credentials  
+- Generated vulnerability reports in SonarQube dashboard  
 
 ---
 
-### ☸️ Local Kubernetes Deployment (Kind)
-- [ ] Create cluster
-```bash
-kind create cluster --name devops-cluster
-```
+## 🛠️ Hands-on Experience Gained
 
-- [ ] Deploy application
-```bash
-kubectl apply -f deployment.yaml
-kubectl apply -f service.yaml
-```
+Through this project, I gained practical experience in:
 
-- [ ] Verify
-```bash
-kubectl get pods
-kubectl get svc
-```
+- Setting up SonarQube server locally  
+- Generating and managing secure authentication tokens  
+- Configuring Jenkins pipelines using Groovy  
+- Running Docker-based scanners inside CI/CD  
+- Debugging real-world issues like:
+  - Docker permission errors  
+  - Jenkins container limitations  
+  - Credential scope problems  
+  - Git conflicts  
 
-- [ ] Access app
-```bash
-kubectl port-forward service/flask-service 8080:80
-```
+This was not just a theoretical implementation — it involved solving real DevOps challenges.
 
 ---
 
-### 🤖 Jenkins Setup
-- [ ] Run Jenkins
-```bash
-docker run -d -p 8081:8080 -p 50000:50000 jenkins/jenkins:lts
-```
+## 🔐 How This Helps in Production
 
-- [ ] Configure pipeline  
-- [ ] Connect GitHub repo  
-- [ ] Run pipeline  
+In real-world production environments, this setup helps by:
 
----
+- Detecting vulnerabilities **before deployment**  
+- Preventing insecure code from reaching production  
+- Enforcing **security gates (Quality Gates)**  
+- Reducing cost of fixing vulnerabilities early  
+- Improving overall application security posture  
 
-### ☁️ AWS EKS Deployment
-- [ ] Create cluster
-```bash
-eksctl create cluster --name devops-cluster --region us-east-1
-```
-
-- [ ] Deploy app
-```bash
-kubectl apply -f deployment.yaml
-kubectl apply -f service.yaml
-```
-
-- [ ] Verify
-```bash
-kubectl get nodes
-kubectl get pods
-kubectl get svc
-```
+Organizations use similar pipelines to ensure **secure and compliant software delivery**.
 
 ---
 
-## 🚀 Final Goal
+## 🚀 Shift Left Security (Key Concept)
 
-- [ ] Application deployed locally  
-- [ ] Application deployed on AWS  
-- [ ] CI/CD pipeline working  
-- [ ] End-to-end automation complete  
+“Shift Left” means moving security testing **earlier in the development lifecycle**.
+
+### Traditional Approach:
+Security testing happens **after deployment** ❌
+
+### DevSecOps Approach:
+Security is integrated during development and CI/CD ✅
 
 ---
 
-## ⭐ Note
+### In This Project:
 
-Follow tasks step-by-step and verify each stage before moving forward.
+- SAST scan runs during Jenkins pipeline  
+- Vulnerabilities are detected **before deployment**  
+- Developers get early feedback  
 
-This ensures smooth execution and real-world understanding of DevOps workflows.
->>>>>>> f96d19f187794785afce82204f542913157a87cc
+---
+
+## 🎯 Benefits of Shift Left
+
+- Faster vulnerability detection  
+- Lower remediation cost  
+- Better developer awareness  
+- Improved code quality  
+
+---
+
+## 🔍 Example Vulnerabilities Detected
+
+- Command Injection  
+- Hardcoded Secrets  
+- Code Smells  
+
+---
+
+## 📊 Outcome
+
+✔ Successfully built a working SAST pipeline  
+✔ Integrated security into CI/CD  
+✔ Gained real DevSecOps experience  
+✔ Created production-style security workflow  
+
+---
+
+## 🚀 Future Enhancements
+
+- Add DAST using OWASP ZAP  
+- Add container scanning using Trivy  
+- Deploy application on Kubernetes  
+- Integrate GitHub Actions  
+
+---
+
+## 🧠 Final Thought
+
+Security is not a final step — it is a continuous process integrated into every stage of development.
