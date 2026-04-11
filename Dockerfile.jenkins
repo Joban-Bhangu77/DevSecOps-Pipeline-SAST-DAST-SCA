@@ -2,6 +2,7 @@ FROM jenkins/jenkins:lts
 
 USER root
 
+<<<<<<< HEAD
 # Install Docker CLI
 RUN apt-get update && \
     apt-get install -y docker.io
@@ -10,3 +11,11 @@ RUN apt-get update && \
 RUN usermod -aG docker jenkins
 
 USER jenkins
+=======
+# Install git + docker CLI
+RUN apt-get update && \
+    apt-get install -y git docker.io && \
+    apt-get clean
+
+USER jenkins
+>>>>>>> f96d19f187794785afce82204f542913157a87cc
