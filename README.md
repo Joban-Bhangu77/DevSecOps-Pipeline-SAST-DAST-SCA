@@ -1,21 +1,21 @@
-# 🚀 DevSecOps Pipeline: SAST + DAST + Container Security
+# 🚀 DevSecOps Pipeline (SAST - SonarQube + Jenkins)
 
 ![DevSecOps](https://img.shields.io/badge/DevSecOps-Pipeline-blue)
 ![Docker](https://img.shields.io/badge/Docker-Enabled-blue)
 ![Jenkins](https://img.shields.io/badge/Jenkins-Automation-red)
-![Security](https://img.shields.io/badge/SAST%20%7C%20DAST%20%7C%20Trivy-green)
+![Security](https://img.shields.io/badge/SAST-SonarQube-green)
 
 ---
 
 ## 🧠 Overview
 
-This project demonstrates a **production-style DevSecOps pipeline** integrating:
+This project demonstrates a **DevSecOps pipeline focused on SAST (Static Application Security Testing)** using:
 
-- 🔐 **SAST** – SonarQube (Static Code Analysis)
-- 🛡️ **DAST** – OWASP ZAP (Runtime Security Testing)
-- 🔍 **Container Security** – Trivy (Image Vulnerability Scan)
-- ⚙️ **CI/CD** – Jenkins
-- 🐳 **Containerization** – Docker
+- 🔐 SonarQube for code analysis  
+- ⚙️ Jenkins for CI/CD automation  
+- 🐳 Docker for containerized scanning  
+
+⚠️ Note: DAST and Trivy will be added in future phases.
 
 ---
 
@@ -27,18 +27,16 @@ This project demonstrates a **production-style DevSecOps pipeline** integrating:
 
 ## 🎯 Objectives
 
-- Shift security left in the SDLC  
-- Automate vulnerability detection  
-- Build a complete DevSecOps CI/CD pipeline  
-- Demonstrate real-world security integration  
+- Shift security left in SDLC  
+- Detect vulnerabilities in source code  
+- Automate SAST scanning in CI/CD  
+- Build production-style pipeline  
 
 ---
 
 ## 🏗️ Architecture
 
-```
-Developer → Jenkins → SAST → Build → Trivy → Deploy → DAST → Report
-```
+Developer Code → Jenkins → SonarQube → Report → Quality Gate
 
 ---
 
@@ -56,9 +54,6 @@ DevSecOps-Pipeline/
 ├── jenkins/
 │   └── Jenkinsfile
 │
-├── reports/
-│   └── zap-report.html
-│
 └── README.md
 ```
 
@@ -66,10 +61,9 @@ DevSecOps-Pipeline/
 
 ## ⚙️ Prerequisites
 
-- Docker installed
-- Jenkins (Docker-based)
-- SonarQube running locally
-- Basic knowledge of CI/CD
+- Docker installed  
+- Jenkins (Docker-based)  
+- SonarQube running locally  
 
 ---
 
@@ -79,25 +73,32 @@ DevSecOps-Pipeline/
 
 ### 🔹 Run SonarQube
 
-```bash
+```
 docker run -d -p 9000:9000 sonarqube:community
 ```
 
-👉 Access: http://localhost:9000  
+Access: http://localhost:9000  
 Default: admin / admin  
 
 ---
 
 ### 🔐 Generate Token
 
-SonarQube → My Account → Security → Generate Token
+SonarQube → My Account → Security → Generate Token  
 
 ---
 
-### 🔹 Run Jenkins (Docker-enabled)
+### 🔹 Run Jenkins
 
-```bash
-docker run -d   --name jenkins   -p 8080:8080   -p 50000:50000   -u root   -v //var/run/docker.sock:/var/run/docker.sock   -v jenkins_home:/var/jenkins_home   jenkins-docker
+```
+docker run -d \
+  --name jenkins \
+  -p 8080:8080 \
+  -p 50000:50000 \
+  -u root \
+  -v //var/run/docker.sock:/var/run/docker.sock \
+  -v jenkins_home:/var/jenkins_home \
+  jenkins-docker
 ```
 
 ---
@@ -108,13 +109,13 @@ Jenkins → Manage Jenkins → Credentials → Global
 
 - Kind: Secret Text  
 - ID: sonar-token  
-- Secret: (your Sonar token)
+- Secret: Sonar token  
 
 ---
 
 ## 🧪 Sample Vulnerable Application
 
-```python
+```
 from flask import Flask, request
 import os
 
@@ -124,11 +125,13 @@ app = Flask(__name__)
 def home():
     return "DevSecOps Pipeline Running 🚀"
 
+# Vulnerable endpoint
 @app.route("/ping")
 def ping():
     host = request.args.get("host")
     return os.popen(f"ping -c 1 {host}").read()
 
+# Hardcoded secret
 API_KEY = "12345-SECRET-KEY"
 
 @app.route("/secret")
@@ -141,65 +144,48 @@ if __name__ == "__main__":
 
 ---
 
-## 🐳 Build Application
+## 🐳 Dockerfile
 
-```bash
-docker build -t devsecops-app -f docker/Dockerfile .
 ```
+FROM python:3.9-slim
 
-```bash
-docker run -d -p 5000:5000 devsecops-app
+WORKDIR /app
+
+COPY app/app.py .
+
+RUN pip install flask
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
 ```
-
-👉 Access: http://localhost:5000
 
 ---
 
-## ⚙️ Jenkins Pipeline
+## ⚙️ Jenkins Pipeline (SAST Only)
 
-```groovy
+```
 pipeline {
     agent any
 
     stages {
 
-        stage('SAST - SonarQube') {
+        stage('SAST - SonarQube Scan') {
             steps {
                 withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
                     sh '''
-                    docker run --rm                       -e SONAR_HOST_URL=http://host.docker.internal:9000                       -e SONAR_TOKEN=$SONAR_TOKEN                       -v "$PWD":/usr/src                       sonarsource/sonar-scanner-cli                       -Dsonar.projectKey=devsecops-pipeline                       -Dsonar.sources=.
+                    docker run --rm \
+                      -e SONAR_HOST_URL=http://host.docker.internal:9000 \
+                      -e SONAR_TOKEN=$SONAR_TOKEN \
+                      -v "$PWD":/usr/src \
+                      sonarsource/sonar-scanner-cli \
+                      -Dsonar.projectKey=devsecops-pipeline \
+                      -Dsonar.sources=.
                     '''
                 }
             }
         }
 
-        stage('Build Image') {
-            steps {
-                sh 'docker build -t devsecops-app .'
-            }
-        }
-
-        stage('Trivy Scan') {
-            steps {
-                sh '''
-                docker run --rm                   -v /var/run/docker.sock:/var/run/docker.sock                   aquasec/trivy image devsecops-app
-                '''
-            }
-        }
-
-        stage('Run App') {
-            steps {
-                sh 'docker run -d -p 5000:5000 --name devsecops-app devsecops-app || true'
-            }
-        }
-
-        stage('DAST - OWASP ZAP') {
-            steps {
-                sh '''
-                docker run --rm                   -v "$PWD":/zap/wrk                   owasp/zap2docker-stable                   zap-baseline.py                   -t http://host.docker.internal:5000                   -r zap-report.html
-                '''
-            }
-        }
     }
 }
 ```
@@ -208,63 +194,51 @@ pipeline {
 
 ## 📊 Results
 
-### 🔐 SAST (SonarQube)
-- Code vulnerabilities detected  
-- Quality Gate enforced  
+### 🔐 SonarQube Findings
 
-### 🔍 Trivy
-- OS & package vulnerabilities  
-- CVE severity classification  
+- 🔴 Command Injection  
+- 🔴 Hardcoded Secrets  
+- 🟠 Code Smells  
 
-### 🛡️ DAST (OWASP ZAP)
-- Runtime security issues  
-- Web attack simulation  
+### 🚦 Quality Gate
+
+- Fails when vulnerabilities exist  
+- Helps enforce secure code practices  
 
 ---
 
 ## ⚠️ Challenges Faced
 
 - Docker access inside Jenkins  
-- Permission issues with socket  
-- Git merge conflicts  
+- Permission issues  
 - Token authentication errors  
+- Git conflicts  
 
 ---
 
 ## 🔐 Best Practices
 
 - Never hardcode secrets  
-- Use CI/CD security gates  
-- Scan early (Shift Left)  
-- Combine SAST + DAST + SCA  
+- Use Jenkins credentials  
+- Integrate SAST early  
+- Enforce Quality Gates  
 
 ---
 
 ## 🚀 Future Enhancements
 
-- Kubernetes deployment  
-- GitHub Actions CI/CD  
-- Slack alerts  
-- Security dashboards  
+- Add OWASP ZAP (DAST)  
+- Add Trivy (Container Security)  
+- Kubernetes Deployment  
 
 ---
 
 ## 👨‍💻 Author
 
-**Jobanjit Singh** 🚀  
-DevOps | Cloud | Security  
-
----
-
-## ⭐ Support
-
-If you found this useful:
-
-⭐ Star this repo  
-🔗 Share with your network  
+Jobanjit Singh 🚀  
 
 ---
 
 ## 🚀 Final Thought
 
-Security is not a step — it's a continuous pipeline.
+Security starts with code. Shift left, automate, and build secure pipelines.
